@@ -433,6 +433,17 @@ class TradeController extends Controller
         // If accepted, update trade status to ongoing
         if ($status === 'accepted') {
             $tradeRequest->trade->update(['status' => 'ongoing']);
+
+            // Close the requester's matching open trade to prevent duplicate trades
+            $requesterTrade = Trade::where('user_id', $tradeRequest->requester_id)
+                ->where('status', 'open')
+                ->where('offering_skill_id', $tradeRequest->trade->looking_skill_id)
+                ->where('looking_skill_id', $tradeRequest->trade->offering_skill_id)
+                ->first();
+
+            if ($requesterTrade) {
+                $requesterTrade->update(['status' => 'closed']);
+            }
         }
         
         $statusText = $status === 'accepted' ? 'accepted' : 'declined';
