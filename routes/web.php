@@ -263,6 +263,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/chat/{trade}/message', [\App\Http\Controllers\ChatController::class, 'sendMessage'])->name('chat.send-message');
     Route::post('/chat/{trade}/task', [\App\Http\Controllers\ChatController::class, 'createTask'])->name('chat.create-task');
     Route::patch('/chat/task/{task}/toggle', [\App\Http\Controllers\ChatController::class, 'toggleTask'])->name('chat.toggle-task');
+    Route::post('/chat/{trade}/finish', [\App\Http\Controllers\ChatController::class, 'finish'])->name('chat.finish');
+    Route::post('/chat/{trade}/cancel', [\App\Http\Controllers\ChatController::class, 'cancel'])->name('chat.cancel');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {

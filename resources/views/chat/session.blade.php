@@ -148,7 +148,16 @@
         <div style="font-size: 0.875rem; color: #6b7280;">
             Session started: Today at {{ now()->format('g:i A') }} • Duration: <span id="session-duration">0 minutes</span>
         </div>
-        <button onclick="endSession()" style="background: #ef4444; color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">End Session</button>
+        <div style="display: flex; gap: 8px;">
+            <form action="{{ route('chat.finish', $trade->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to FINISH this trade successfully? This will close the session.');">
+                @csrf
+                <button type="submit" style="background: #10b981; color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Finish Trade</button>
+            </form>
+            <form action="{{ route('chat.cancel', $trade->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to CANCEL this trade? This will close the session.');">
+                @csrf
+                <button type="submit" style="background: #ef4444; color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Cancel Trade</button>
+            </form>
+        </div>
     </div>
 </div>
 
@@ -501,9 +510,7 @@ if (!pusher) {
 }
 
 function endSession() {
-    if (confirm('Are you sure you want to end this session?')) {
-        window.location.href = '{{ route("trades.ongoing") }}';
-    }
+    // Deprecated in favor of Finish/Cancel buttons
 }
 
 // Test function for debugging

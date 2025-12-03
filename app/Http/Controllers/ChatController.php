@@ -182,4 +182,52 @@ class ChatController extends Controller
             \Log::error('Pusher broadcasting error: ' . $e->getMessage());
         }
     }
+
+    public function finish(Request $request, Trade $trade)
+    {
+        $user = Auth::user();
+
+        // Check if user is authorized (owner or accepted requester)
+        $isOwner = $trade->user_id === $user->id;
+        $isRequester = $trade->requests()->where('requester_id', $user->id)->where('status', 'accepted')->exists();
+
+        if (!$isOwner && !$isRequester) {
+            return redirect()->back()->with('error', 'Unauthorized action.');
+        }
+
+        // Update trade status
+        $trade->update(['status' => 'closed']);
+
+        // Add a system message
+        $trade->messages()->create([
+            'sender_id' => $user->id,
+            'message' => '🛑 Session finished by ' . $user->firstname
+        ]);
+
+        return redirect()->route('trades.ongoing')->with('success', 'Trade session finished successfully.');
+    }
+
+    public function cancel(Request $request, Trade $trade)
+    {
+        $user = Auth::user();
+
+        // Check if user is authorized (owner or accepted requester)
+        $isOwner = $trade->user_id === $user->id;
+        $isRequester = $trade->requests()->where('requester_id', $user->id)->where('status', 'accepted')->exists();
+
+        if (!$isOwner && !$isRequester) {
+            return redirect()->back()->with('error', 'Unauthorized action.');
+        }
+
+        // Update trade status
+        $trade->update(['status' => 'closed']); // Or 'cancelled' if we can update DB
+
+        // Add a system message
+        $trade->messages()->create([
+            'sender_id' => $user->id,
+            'message' => '❌ Session cancelled by ' . $user->firstname
+        ]);
+
+        return redirect()->route('trades.ongoing')->with('success', 'Trade session cancelled.');
+    }
 }
